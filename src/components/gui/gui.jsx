@@ -10,6 +10,7 @@ import tabStyles from 'react-tabs/style/react-tabs.css';
 import VM from 'scratch-vm';
 
 import Blocks from '../../containers/blocks.jsx';
+import SoundTab from '../../containers/sound-tab.jsx';
 import StageWrapper from '../../containers/stage-wrapper.jsx';
 import Loader from '../loader/loader.jsx';
 import Box from '../box/box.jsx';
@@ -344,6 +345,31 @@ const GUIComponent = props => {
                                             id="gui.gui.codeTab"
                                         />
                                     </Tab>
+                                    {/*
+                                      PrimaSTEM: the Costumes tab is removed, but tab indices are
+                                      fixed in reducers/editor-tab.js (Code=0, Costumes=1, Sounds=2)
+                                      and editor-devtools reads guiTabs[1] as the costume tab.
+                                      Keep an invisible, disabled placeholder at index 1.
+                                    */}
+                                    <Tab
+                                        disabled
+                                        className={tabClassNames.tab}
+                                        style={{display: 'none'}}
+                                    />
+                                    <Tab
+                                        className={tabClassNames.tab}
+                                        onClick={onActivateSoundsTab}
+                                    >
+                                        <img
+                                            draggable={false}
+                                            src={soundsIcon()}
+                                        />
+                                        <FormattedMessage
+                                            defaultMessage="Sounds"
+                                            description="Button to get to the sounds panel"
+                                            id="gui.gui.soundsTab"
+                                        />
+                                    </Tab>
                                 </TabList>
                                 <TabPanel className={tabClassNames.tabPanel}>
                                     <Box className={styles.blocksWrapper}>
@@ -374,6 +400,10 @@ const GUIComponent = props => {
                                             />
                                         </button>
                                     </Box>
+                                </TabPanel>
+                                <TabPanel className={tabClassNames.tabPanel} />
+                                <TabPanel className={tabClassNames.tabPanel}>
+                                    {soundsTabVisible ? <SoundTab vm={vm} /> : null}
                                 </TabPanel>
                             </Tabs>
                             {backpackVisible ? (

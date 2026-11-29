@@ -716,6 +716,7 @@ const makeToolboxXML = function (isInitialSetup, isStage = true, targetId, categ
         }
         // return `undefined`
     };
+    const soundXML = moveCategory('sound') || sound(isInitialSetup, isStage, targetId, soundName, colors.sounds);
     const eventsXML = moveCategory('event') || events(isInitialSetup, isStage, targetId, colors.event);
     const controlXML = moveCategory('control') || control(isInitialSetup, isStage, targetId, colors.control);
     const sensingXML = moveCategory('sensing') || sensing(isInitialSetup, isStage, targetId, colors.sensing);
@@ -735,13 +736,15 @@ const makeToolboxXML = function (isInitialSetup, isStage = true, targetId, categ
         turbowarpXML = turbowarpXML.replace('<block', `${extraTurboWarpBlocks}<block`);
     }
 
-    // PrimaSTEM robot mode: Motion/Looks/Sound are sprite-animation categories with no
+    // PrimaSTEM robot mode: Motion/Looks are sprite-animation categories with no
     // meaning for a physical robot, so they are omitted from the default palette. The
     // builder functions above stay defined (unused) to keep this change small/reversible.
+    // Sound stays: it plays sounds (uploaded mp3/wav) on the computer.
     const everything = [
         xmlOpen,
         eventsXML, gap,
         ...(primastemXML ? [primastemXML, gap] : []),
+        soundXML, gap,
         controlXML, gap,
         sensingXML, gap,
         operatorsXML, gap,
