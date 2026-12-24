@@ -37,7 +37,50 @@ const STRINGS = {
         nl: 'PrimaSTEM: verbonden (klik om te verbreken)',
         pl: 'PrimaSTEM: połączono (kliknij, aby rozłączyć)',
         uk: 'PrimaSTEM: підключено (натисніть, щоб відключити)'
+    },
+    // Problems reported by the extension (runtime event PRIMASTEM_PROBLEM): text and tooltip.
+    stuck: {
+        en: 'Robot is stuck', ru: 'Робот застрял', fr: 'Le robot est bloqué',
+        de: 'Roboter steckt fest', es: 'El robot está atascado', it: 'Il robot è bloccato',
+        pt: 'O robô está preso', nl: 'Robot zit vast', pl: 'Robot utknął',
+        uk: 'Робот застряг'
+    },
+    stuckHint: {
+        en: 'The robot could not finish the move. Check that nothing blocks or holds it.',
+        ru: 'Робот не смог закончить ход. Проверь, что ему ничего не мешает и его никто не держит.',
+        fr: 'Le robot n’a pas pu terminer le mouvement. Vérifie que rien ne le bloque ni ne le retient.',
+        de: 'Der Roboter konnte die Bewegung nicht beenden. Prüfe, ob ihn etwas blockiert oder festhält.',
+        es: 'El robot no pudo terminar el movimiento. Comprueba que nada lo bloquee ni lo sujete.',
+        it: 'Il robot non ha potuto finire il movimento. Controlla che niente lo blocchi o lo trattenga.',
+        pt: 'O robô não conseguiu terminar o movimento. Verifique se nada o bloqueia ou segura.',
+        nl: 'De robot kon de beweging niet afmaken. Kijk of niets hem blokkeert of vasthoudt.',
+        pl: 'Robot nie mógł dokończyć ruchu. Sprawdź, czy nic go nie blokuje ani nie trzyma.',
+        uk: 'Робот не зміг закінчити хід. Перевір, що йому ніщо не заважає і його ніхто не тримає.'
+    },
+    connectProblem: {
+        en: 'Robot is not connected', ru: 'Робот не подключён', fr: 'Le robot n’est pas connecté',
+        de: 'Roboter ist nicht verbunden', es: 'El robot no está conectado',
+        it: 'Il robot non è collegato', pt: 'O robô não está conectado',
+        nl: 'Robot is niet verbonden', pl: 'Robot nie jest połączony', uk: 'Робот не підключений'
+    },
+    connectProblemHint: {
+        en: 'Turn the robot on, keep it close and connect again. Bluetooth must be on; use Chrome or Edge.',
+        ru: 'Включи робота, поставь его рядом и подключи снова. Нужен включённый Bluetooth и браузер Chrome или Edge.',
+        fr: 'Allume le robot, garde-le près de toi et reconnecte-le. Il faut le Bluetooth activé et Chrome ou Edge.',
+        de: 'Schalte den Roboter ein, stelle ihn in die Nähe und verbinde ihn erneut. Bluetooth muss an sein; nutze Chrome oder Edge.',
+        es: 'Enciende el robot, ponlo cerca y conéctalo otra vez. El Bluetooth debe estar activado; usa Chrome o Edge.',
+        it: 'Accendi il robot, tienilo vicino e collegalo di nuovo. Il Bluetooth deve essere attivo; usa Chrome o Edge.',
+        pt: 'Ligue o robô, deixe-o por perto e conecte de novo. O Bluetooth deve estar ligado; use Chrome ou Edge.',
+        nl: 'Zet de robot aan, houd hem dichtbij en verbind opnieuw. Bluetooth moet aan staan; gebruik Chrome of Edge.',
+        pl: 'Włącz robota, postaw go blisko i połącz ponownie. Bluetooth musi być włączony; użyj Chrome lub Edge.',
+        uk: 'Увімкни робота, постав його поруч і підключи знову. Потрібен увімкнений Bluetooth і браузер Chrome або Edge.'
     }
+};
+
+const PROBLEM_EVENT = 'PRIMASTEM_PROBLEM';
+const PROBLEMS = {
+    stuck: {text: 'stuck', hint: 'stuckHint'},
+    connect: {text: 'connectProblem', hint: 'connectProblemHint'}
 };
 
 const tr = (key, locale) => {
@@ -56,14 +99,17 @@ class PrimastemConnect extends React.Component {
         super(props);
         this.handleClick = this.handleClick.bind(this);
         this.refresh = this.refresh.bind(this);
-        this.state = {loaded: false, connected: false, hover: false};
+        this.handleProblem = this.handleProblem.bind(this);
+        this.state = {loaded: false, connected: false, hover: false, problem: null};
     }
     componentDidMount () {
         this._timer = setInterval(this.refresh, 700);
         this.refresh();
+        this.props.vm.runtime.on(PROBLEM_EVENT, this.handleProblem);
     }
     componentWillUnmount () {
         clearInterval(this._timer);
+        this.props.vm.runtime.removeListener(PROBLEM_EVENT, this.handleProblem);
     }
     call (op) {
         const rt = this.props.vm && this.props.vm.runtime;
@@ -87,6 +133,9 @@ class PrimastemConnect extends React.Component {
         if (loaded !== this.state.loaded || connected !== this.state.connected) {
             this.setState({loaded, connected});
         }
+    }
+    handleProblem (problem) {
+        this.setState({problem});
     }
     handleClick () {
         if (this.state.connected) {
@@ -122,17 +171,42 @@ class PrimastemConnect extends React.Component {
             background: connected ? '#3fdc7a' : '#ffd23f',
             boxShadow: '0 0 0 2px rgba(255,255,255,0.35)'
         };
+        const problem = PROBLEMS[this.state.problem];
+        // Hangs under the button: the menu bar has no spare width on a small screen.
+        const message = {
+            position: 'absolute',
+            top: 'calc(100% + 6px)',
+            right: 0,
+            zIndex: 1,
+            padding: '6px 12px',
+            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.35)',
+            borderRadius: '12px',
+            background: '#ffd23f',
+            color: '#3b2f00',
+            fontWeight: 'bold',
+            whiteSpace: 'nowrap'
+        };
         return (
-            <div
-                style={wrap}
-                title={connected ? tr('titleConnected', locale) : tr('titleConnect', locale)}
-                onMouseEnter={() => this.setState({hover: true})}
-                onMouseLeave={() => this.setState({hover: false})}
-                onClick={this.handleClick}
-            >
-                <span role="img" aria-label="ladybug">{'🐞'}</span>
-                <span style={dot} />
-                <span>{connected ? tr('connected', locale) : tr('connect', locale)}</span>
+            <div style={{position: 'relative', height: '100%'}}>
+                <div
+                    style={wrap}
+                    title={connected ? tr('titleConnected', locale) : tr('titleConnect', locale)}
+                    onMouseEnter={() => this.setState({hover: true})}
+                    onMouseLeave={() => this.setState({hover: false})}
+                    onClick={this.handleClick}
+                >
+                    <span role="img" aria-label="ladybug">{'🐞'}</span>
+                    <span style={dot} />
+                    <span>{connected ? tr('connected', locale) : tr('connect', locale)}</span>
+                </div>
+                {/* always mounted: screen readers announce changes only inside an existing region */}
+                <span role="status">
+                    {problem ? (
+                        <span style={message} title={tr(problem.hint, locale)}>
+                            {tr(problem.text, locale)}
+                        </span>
+                    ) : null}
+                </span>
             </div>
         );
     }

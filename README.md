@@ -5,7 +5,7 @@
 A block-coding editor for the physical **PrimaSTEM** robot, deployed at **[scratch.primastem.com](https://scratch.primastem.com)**. A fork of [TurboWarp/scratch-gui](https://github.com/TurboWarp/scratch-gui), stripped down to robot coding and branded for PrimaSTEM.
 
 - **Robot blocks built in.** The [PrimaSTEM Robot extension](https://github.com/primastem/primastem-blocks) (`primastem.js`) is bundled as a git submodule (`vendor/primastem-blocks`) and auto-loads in the editor — connect over Web Bluetooth, then drive / turn / LED / sound. No "Add extension" step, no install.
-- **Robot-focused UI.** Animation-only Scratch (stage, sprites, costumes, sounds, and the Motion / Looks / Sound blocks) is removed. The palette is Events → PrimaSTEM Robot → Control → Sensing → Operators → Variables → My Blocks; the green flag / stop controls sit in the menu bar.
+- **Robot-focused UI.** Animation-only Scratch (stage, sprites, costumes, and the Motion / Looks blocks) is removed; Sound blocks play on the computer. The palette is Events → PrimaSTEM Robot → Sound → Control → Sensing → Operators → Variables → My Blocks; the green flag / stop controls sit in the menu bar. A stuck or missing robot is shown under the Connect robot button.
 - **Localized.** The UI and the robot blocks follow the editor language.
 
 ## Development
@@ -29,7 +29,7 @@ npm run build    # production build -> build/
 Редактор блочного программирования для физического робота **PrimaSTEM**, развёрнут на **[scratch.primastem.com](https://scratch.primastem.com)**. Форк [TurboWarp/scratch-gui](https://github.com/TurboWarp/scratch-gui), урезанный до робот-кодинга и брендированный под PrimaSTEM.
 
 - **Блоки робота встроены.** [Расширение PrimaSTEM Robot](https://github.com/primastem/primastem-blocks) (`primastem.js`) подключено git-сабмодулем (`vendor/primastem-blocks`) и автозагружается в редакторе — подключение по Web Bluetooth, затем ехать / повернуть / LED / звук. Без шага «Добавить расширение», без установки.
-- **Интерфейс под робота.** Анимационный Scratch (сцена, спрайты, костюмы, звуки, блоки Motion / Looks / Sound) убран. Палитра: События → PrimaSTEM Robot → Управление → Сенсоры → Операторы → Переменные → Мои блоки; зелёный флаг / стоп — в панели меню.
+- **Интерфейс под робота.** Анимационный Scratch (сцена, спрайты, костюмы, блоки Motion / Looks) убран; блоки «Звук» играют на компьютере. Палитра: События → PrimaSTEM Robot → Звук → Управление → Сенсоры → Операторы → Переменные → Мои блоки; зелёный флаг / стоп — в панели меню. Если робот застрял или не подключён, это видно под кнопкой «Подключить робота».
 - **Локализация.** Интерфейс и блоки робота следуют языку редактора.
 
 ## Разработка
